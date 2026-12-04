@@ -43,7 +43,7 @@ node_modules/
 npm-debug.log*
 
 # Release zips and backups made by the app
-
+*.zip
 backups_bi/
 
 # Logs and temporary files

@@ -13,9 +13,17 @@ Your Power BI files stay on your PC. Only the AI request goes to the model provi
 
 **[▶ Watch the demo video (demo.mp4)](demo.mp4)**
 
+## ⬇ Download
+
+**[Download BI-Assistant-win64.zip from the latest release](https://github.com/abdelkader-hass/BI-Assistant/releases/latest)**
+(Windows 10/11, 64-bit). The app is not stored in the code because it is larger than GitHub's 100 MB file limit: it
+is published on the **[Releases](https://github.com/abdelkader-hass/BI-Assistant/releases)** page instead. Then
+follow [Part 1](#part-1-use-the-ready-made-build-no-build-needed) to set it up.
+
 ---
 
 ## Contents
+- [Download](#-download)
 - [What is in this repository](#what-is-in-this-repository)
 - [Part 1: use the ready-made build](#part-1-use-the-ready-made-build-no-build-needed)
   - [Requirements](#requirements)
@@ -93,8 +101,8 @@ OpenRouter API Provider not tested yet
 Python and Node.js are **not** needed to use the build.
 
 ### Step 1: download the app
-1. Open the **[Releases](../../releases)** page of this repository.
-2. Download `BI-Assistant-win64.zip` from the latest release.
+1. Open the **[latest release](https://github.com/abdelkader-hass/BI-Assistant/releases/latest)** of this repository.
+2. Under **Assets**, download `BI-Assistant-win64.zip`.
 3. Right-click the zip > **Properties**. If you see **Unblock**, tick it and click **OK**. Windows otherwise blocks
    files downloaded from the internet.
 4. Extract it to a folder of your choice, for example `C:\Tools\PBI_Assistant\`. You get:
@@ -354,13 +362,13 @@ Code map:
 1. Build: `cd exe; .\build.ps1 -NoClaude`. Do not ship `claude.exe`: users install it themselves.
 2. Zip the app folder:
    ```powershell
-   Compress-Archive -Path ..\dist\exe\PBI_Assistant -DestinationPath ..\dist\exe\BI-Assistant-win64.zip -Force
+   Compress-Archive -Path ..\dist\exe\PBI_Assistant -DestinationPath ..\dist\BI-Assistant-win64.zip -Force
    ```
 3. Commit `dist\visual\PBI_Assistant.pbiviz` if it changed.
 4. On GitHub: **Releases > Draft a new release**, create a tag (for example `v1.1.0`) and attach
    `BI-Assistant-win64.zip` and `PBI_Assistant.pbiviz`. Or with the GitHub CLI:
    ```powershell
-   gh release create v1.1.0 ..\dist\exe\BI-Assistant-win64.zip ..\dist\visual\PBI_Assistant.pbiviz --title "v1.1.0" --notes "What changed"
+   gh release create v1.1.0 ..\dist\BI-Assistant-win64.zip ..\dist\visual\PBI_Assistant.pbiviz --title "v1.1.0" --notes "What changed"
    ```
 
 ---
