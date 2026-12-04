@@ -1,0 +1,67 @@
+{
+  "dataRoles": [
+    {
+      "name": "context",
+      "kind": "GroupingOrMeasure",
+      "displayName": "Fields to talk about (optional)",
+      "description": "Only the names of these fields are sent to the assistant, never their values."
+    }
+  ],
+  "dataViewMappings": [
+    {
+      "table": {
+        "rows": {
+          "select": [
+            {
+              "for": {
+                "in": "context"
+              }
+            }
+          ],
+          "dataReductionAlgorithm": {
+            "top": {
+              "count": 1
+            }
+          }
+        }
+      }
+    }
+  ],
+  "objects": {
+    "connection": {
+      "displayName": "PBI Assistant",
+      "properties": {
+        "projectFolder": {
+          "displayName": "Project folder",
+          "type": {
+            "text": true
+          }
+        },
+        "aiProvider": {
+          "displayName": "AI provider",
+          "type": {
+            "text": true
+          }
+        },
+        "aiModel": {
+          "displayName": "AI model",
+          "type": {
+            "text": true
+          }
+        }
+      }
+    }
+  },
+  "privileges": [
+    {
+      "name": "WebAccess",
+      "essential": true,
+      "parameters": [
+        "http://127.0.0.1:47815"
+      ]
+    }
+  ],
+  "supportsLandingPage": true,
+  "supportsEmptyDataView": true,
+  "suppressDefaultTitle": true
+}

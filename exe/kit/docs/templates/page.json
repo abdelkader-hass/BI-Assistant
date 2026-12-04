@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "<page folder from py tools/new_ids.py page, e.g. a8c0new0xxxxxxxxxxx1>",
+  "displayName": "<n> · <Title in the project's title language>",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "pageBinding": {
+    "name": "<binding from new_ids.py: the same name starting with b>",
+    "type": "Default",
+    "parameters": []
+  }
+}

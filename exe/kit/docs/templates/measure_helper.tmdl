@@ -1,0 +1,17 @@
+	/// <One English sentence: what the intermediate value is.>
+	measure '<Measure Name> Base' =
+			-- <why the logic is shaped this way, when it is not obvious>
+			VAR _Year = MAX('<Fact Table>'[Year])
+			RETURN
+			CALCULATE(
+			    [<Existing Measure>],
+			    ALL('<Fact Table>'[Year]),
+			    '<Fact Table>'[Year] = _Year
+			)
+		formatString: #,0
+		isHidden
+		displayFolder: <helper folder, e.g. 99 Helpers>
+		lineageTag: <fresh GUID from py tools/new_ids.py guid>
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+

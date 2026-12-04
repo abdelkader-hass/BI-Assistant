@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PBI Assistant</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="4" y="12" width="3.5" height="8" rx="1"/><rect x="10.25" y="7" width="3.5" height="13" rx="1"/><rect x="16.5" y="3" width="3.5" height="17" rx="1"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">PBI Assistant</div>
+        <div class="brand-sub">Power BI dashboards with AI agents</div>
+      </div>
+    </div>
+
+    <div class="pickers">
+      <button class="picker picker-main" id="pickProject" title="Power BI project">
+        <span class="dot" id="dotProject"></span>
+        <span class="picker-text"><span class="picker-label">Power BI project</span><span class="picker-value" id="valProject">select a folder</span></span>
+        <svg class="picker-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+      </button>
+      <button class="picker" id="claudeStatus" title="AI provider setup (opens Settings)">
+        <span class="dot" id="dotClaude"></span>
+        <span class="picker-text"><span class="picker-label" id="lblClaude">AI</span><span class="picker-value" id="valClaude">checking…</span></span>
+      </button>
+    </div>
+
+    <button class="btn btn-ghost" id="newChat" title="Start a new conversation">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> New chat
+    </button>
+    <button class="icon-btn" id="openSettings" title="Settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <div class="layout">
+    <main class="main">
+      <div class="chat-tools">
+        <span class="session" id="sessionInfo">New conversation</span>
+        <div class="usage-wrap">
+          <button class="usage-chip" id="usageChip" title="Tokens and cost of this chat, by model" hidden></button>
+          <div class="usage-pop" id="usagePop" hidden></div>
+        </div>
+        <div class="spacer"></div>
+        <button class="link-btn" id="collapseAll">Hide steps</button>
+        <button class="link-btn" id="expandAll">Show steps</button>
+      </div>
+
+      <div class="chat" id="chat">
+        <div class="welcome" id="welcome">
+          <h1>What would you like to build?</h1>
+          <p>Pick a project, then describe the dashboard or change you want. Claude works on the project and you
+            can follow every step below.</p>
+          <div class="hints" id="hints"></div>
+          <div class="cmd-cards" id="cmdCards"></div>
+        </div>
+      </div>
+
+      <footer class="composer" id="composer">
+        <div class="chips" id="chips"></div>
+        <div class="images" id="images"></div>
+        <div class="input-box" id="inputBox">
+          <button class="icon-btn" id="addImage" title="Attach images (max 4)">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-7 8"/></svg>
+          </button>
+          <textarea id="input" rows="1" placeholder="Describe what you want… (Ctrl+Enter to send)"></textarea>
+          <button class="btn btn-primary" id="send" title="Send (Ctrl+Enter)">
+            Send <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+          </button>
+          <button class="btn btn-stop" id="stop" title="Stop the running request" hidden>
+            <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg> Stop
+          </button>
+        </div>
+        <div class="statusline">
+          <span class="spinner" id="spinner" hidden></span>
+          <span id="status">Ready</span>
+          <span class="spacer"></span>
+          <span class="muted" id="imgCount"></span>
+          <span class="mode-hint" id="modeHint" hidden></span>
+        </div>
+      </footer>
+      <div class="drop-overlay" id="dropOverlay">Drop images here (max 4)</div>
+
+      <section class="settings" id="settingsView" hidden>
+        <div class="settings-inner">
+          <div class="settings-head">
+            <button class="btn btn-ghost" id="closeSettings">
+              <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg> Back to chat
+            </button>
+            <h1>Settings</h1>
+          </div>
+
+          <div class="set-card">
+            <h2>AI provider</h2>
+            <div class="set-row column">
+              <p class="help">Choose who runs the agents. The agents, commands and safety rules are the same with every
+                provider: claude.exe always does the work, only the model behind it changes.</p>
+              <div class="prov-tabs" id="provTabs"></div>
+              <p class="help prov-note" id="provNote" hidden></p>
+            </div>
+
+            <div id="provKey" hidden>
+              <div class="set-row column">
+                <div class="set-label" id="keyLabel">API key</div>
+                <p class="help" id="keyHelp"></p>
+                <div class="token-line">
+                  <input type="password" id="keyInput" autocomplete="off" spellcheck="false">
+                  <button class="icon-btn" id="keyShow" title="Show / hide">
+                    <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                  <button class="btn btn-primary" id="keySave">Save key</button>
+                </div>
+                <div class="token-saved" id="keySaved" hidden>
+                  <span>Saved key: <code id="keyHint"></code></span>
+                  <button class="link-btn danger" id="keyClear">Remove key</button>
+                </div>
+              </div>
+              <div class="set-row">
+                <div class="set-label">Status</div>
+                <div class="set-value"><span class="auth-pill" id="keyPill">not tested</span></div>
+                <button class="btn btn-ghost" id="keyTest">Test key</button>
+              </div>
+            </div>
+
+            <div class="set-row">
+              <div class="set-label">Model</div>
+              <div class="set-value help" id="modelHelp"></div>
+              <input type="text" id="modelInput" class="model-input" list="modelList" spellcheck="false" autocomplete="off">
+              <datalist id="modelList"></datalist>
+              <button class="btn btn-ghost" id="modelRefresh" title="Load the provider's model list again">Refresh</button>
+            </div>
+            <div class="set-row" id="fastRow" hidden>
+              <div class="set-label">Fast model</div>
+              <div class="set-value help">Used by the small agents (security check, verifier, layout, docs). Empty = same as Model.</div>
+              <input type="text" id="fastInput" class="model-input" list="modelList" spellcheck="false" autocomplete="off">
+            </div>
+            <div class="set-row column" id="priceRow" hidden>
+              <div class="set-label">Token prices</div>
+              <p class="help" id="priceHelp">Prices in USD per 1 million tokens, used to show the cost of each chat. Cache
+                tokens count as input. Claude models have built-in list prices; other models show tokens only until a
+                price is set.</p>
+              <div class="price-table" id="priceTable"></div>
+            </div>
+          </div>
+
+          <div class="set-card" id="usedCard">
+            <h2>Models used</h2>
+            <div class="set-row column">
+              <p class="help">One place for every choice. <b>Actions</b>: the main model of each request type, the one
+                that talks to you and runs the checks. <b>Agents</b>: the models that work inside a request. Any
+                provider set up above can be used in any row, in the same request. "App default" = the provider selected
+                above and its Model; "Same as main model" = the action's provider, with the default shown.</p>
+              <div class="used-title">Actions</div>
+              <div class="team-table" id="actionTable"></div>
+              <div class="used-title">Agents</div>
+              <div class="team-table" id="teamTable"></div>
+            </div>
+          </div>
+
+          <div class="set-card" id="claudeCard">
+            <h2>Claude sign-in</h2>
+            <div class="set-row">
+              <div class="set-label">Status</div>
+              <div class="set-value"><span class="auth-pill" id="authPill">checking…</span></div>
+              <button class="btn btn-ghost" id="checkAuth">Check again</button>
+            </div>
+            <div class="set-row column">
+              <div class="set-label">Login token (OAuth)</div>
+              <p class="help">Use this when claude.exe is not signed in on this PC. On a PC where Claude Code is signed in,
+                run <code>claude setup-token</code>, copy the token (it starts with <code>sk-ant-oat</code>) and paste it here.
+                It is stored encrypted for your Windows account only.</p>
+              <div class="token-line">
+                <input type="password" id="tokenInput" placeholder="sk-ant-oat01-…" autocomplete="off" spellcheck="false">
+                <button class="icon-btn" id="tokenShow" title="Show / hide">
+                  <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+                <button class="btn btn-primary" id="tokenSave">Save token</button>
+              </div>
+              <div class="token-saved" id="tokenSaved" hidden>
+                <span>Saved token: <code id="tokenHint"></code></span>
+                <button class="link-btn danger" id="tokenClear">Remove token</button>
+              </div>
+            </div>
+            <div class="set-row">
+              <div class="set-label">Or sign in with the browser</div>
+              <div class="set-value help">Opens a window that signs claude.exe in with your Claude account.</div>
+              <button class="btn btn-ghost" id="loginBrowser">Sign in…</button>
+            </div>
+          </div>
+
+          <div class="set-card">
+            <h2>Files</h2>
+            <div class="set-row">
+              <div class="set-label">claude.exe</div>
+              <div class="set-value path" id="setExe"></div>
+              <button class="btn btn-ghost" id="detectExe">Detect</button>
+              <button class="btn btn-ghost" id="pickExe">Browse…</button>
+            </div>
+            <div class="set-row">
+              <div class="set-label">Agents</div>
+              <div class="set-value help" id="setDir"></div>
+              <button class="btn btn-ghost" id="repairKit" title="Reinstall the built-in agents">Repair</button>
+            </div>
+            <div class="set-row">
+              <div class="set-label">Power BI project</div>
+              <div class="set-value path" id="setProject"></div>
+              <button class="btn btn-ghost" id="pickProject2">Browse…</button>
+            </div>
+          </div>
+
+          <div class="set-card">
+            <h2>Requests</h2>
+            <div class="set-row">
+              <div class="set-label">Backup before every change</div>
+              <div class="set-value help">New dashboard and Update copy the project to <code>backups_bi</code> next to it before
+                changing anything, without asking. Off: no restore point (the answer says so).</div>
+              <label class="switch"><input type="checkbox" id="setBackup"><span></span></label>
+            </div>
+            <div class="set-row">
+              <div class="set-label">Cost limit per request</div>
+              <div class="set-value help">Stops a request above this amount in USD. Empty = no limit. Claude providers
+                only (the cost of other models is not known to the app).</div>
+              <input type="text" id="setBudget" class="small-input" placeholder="e.g. 5">
+            </div>
+          </div>
+
+          <div class="set-card">
+            <h2>Power BI report panel</h2>
+            <div class="set-row column">
+              <p class="help">Add the <b>PBI Assistant</b> visual to a report (Visualizations pane &gt; <b>…</b> &gt;
+                <b>Import a visual from a file</b>) to ask questions and change the dashboard from inside Power BI Desktop.
+                The panel talks to this app, so keep it running (the tray is enough). It finds the report's project folder
+                by itself; if it cannot, click <b>Browse…</b> in the panel. Only Power BI Desktop on this PC (your Windows
+                session) can use it: web pages and other programs are refused.</p>
+            </div>
+            <div class="set-row">
+              <div class="set-label">Local server</div>
+              <div class="set-value help" id="srvState"></div>
+              <label class="switch"><input type="checkbox" id="setServer"><span></span></label>
+            </div>
+            <div class="set-row">
+              <div class="set-label">Last refused program</div>
+              <div class="set-value help" id="srvRefused"></div>
+            </div>
+            <div class="set-row">
+              <div class="set-label">Report visual</div>
+              <div class="set-value path" id="srvVisual"></div>
+              <button class="btn btn-ghost" id="srvShowVisual">Show file</button>
+            </div>
+          </div>
+
+          <div class="set-card">
+            <h2>Application</h2>
+            <div class="set-row">
+              <div class="set-label">Tray only</div>
+              <div class="set-value help" id="setTrayHelp"></div>
+              <label class="switch"><input type="checkbox" id="setTray"><span></span></label>
+            </div>
+            <div class="set-row">
+              <div class="set-label">When closing the window</div>
+              <div class="set-value"></div>
+              <select id="setClose">
+                <option value="ask">Ask every time</option>
+                <option value="background">Keep running in background</option>
+                <option value="quit">Quit</option>
+              </select>
+            </div>
+            <div class="set-row">
+              <div class="set-label">Notify when a request finishes</div>
+              <div class="set-value help">Windows notification when the app is in the background.</div>
+              <label class="switch"><input type="checkbox" id="setNotify"><span></span></label>
+            </div>
+            <div class="set-row">
+              <div class="set-label">Attached images</div>
+              <div class="set-value help" id="setAttach"></div>
+              <button class="btn btn-ghost" id="clearAttach">Clear old images</button>
+            </div>
+            <div class="set-row">
+              <div class="set-label">Version</div>
+              <div class="set-value help" id="setVersion"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <div class="modal-back" id="closeModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="closeTitle">
+      <h2 id="closeTitle">Close PBI Assistant?</h2>
+      <p id="closeText">You can quit, or keep the app running in the background (it stays in the system tray).</p>
+      <label class="remember"><input type="checkbox" id="closeRemember"> Remember my choice (change it later in Settings)</label>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" data-choice="cancel">Cancel</button>
+        <button class="btn btn-ghost" data-choice="background">Keep in background</button>
+        <button class="btn btn-danger" data-choice="quit">Quit</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+exe/.venv/
+
+# PyInstaller work folder and downloaded embedded Python (build.ps1 downloads it again)
+exe/build/
+exe/kit/python/
+
+# Built app: too large for git (files over 100 MB). Publish dist/exe/BI-Assistant-win64.zip as a GitHub Release asset.
+dist/exe/
+
+# claude.exe is Anthropic's program: never commit it
+claude.exe
+
+# Visual build output (the shipped copy is dist/visual/PBI_Assistant.pbiviz)
+visual/node_modules/
+visual/.tmp/
+visual/dist/
+visual/webpack.statistics.*.html
+
+# Local settings and secrets
+PBI_Assistant.settings.json
+secrets/
+*.key
+*.pem
+*.pfx
+*.p12
+.env
+.env.*
+.claude/settings.local.json
+
+# Python extras
+*.pyo
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node (any folder)
+node_modules/
+npm-debug.log*
+
+# Release zips and backups made by the app
+*.zip
+backups_bi/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Editors and OS files
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store

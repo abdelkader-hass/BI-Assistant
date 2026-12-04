@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>__PROJECT_NAME__ - model guide</title>
+<meta name="description" content="Developer handover for the __PROJECT_NAME__ Power BI project: data sources, tables, relationships, measures and report pages.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<style>
+:root {
+  --ground: #f4f6f5;
+  --surface: #ffffff;
+  --surface-2: #eef2f0;
+  --ink: #1a2427;
+  --muted: #5b686b;
+  --rule: #dce2df;
+  --accent: #0a7266;
+  --accent-soft: #dcefeb;
+  --fact: #3c55a5;   --fact-soft: #e3e8f6;
+  --dim: #0a7266;    --dim-soft: #dcefeb;
+  --param: #9a6410;  --param-soft: #f6ead6;
+  --select: #86478a; --select-soft: #f1e3f1;
+  --measure: #1a2427; --measure-soft: #e7ebe9;
+  --code-bg: #f7f9f8;
+  --warn: #a14a12;   --warn-soft: #fbe9dc;
+  --shadow: 0 1px 2px rgba(20, 40, 38, .06);
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #111719; --surface: #182023; --surface-2: #1f292c; --ink: #e2e9ea; --muted: #97a5a8;
+    --rule: #2b373a; --accent: #4cc3b3; --accent-soft: #173a36;
+    --fact: #8fa6ec; --fact-soft: #222c47; --dim: #4cc3b3; --dim-soft: #173a36;
+    --param: #e2ae5c; --param-soft: #3a2c15; --select: #d49ad7; --select-soft: #372338;
+    --measure: #e2e9ea; --measure-soft: #26302f; --code-bg: #141b1d; --warn: #f0a071; --warn-soft: #3b2518;
+    --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #111719; --surface: #182023; --surface-2: #1f292c; --ink: #e2e9ea; --muted: #97a5a8;
+  --rule: #2b373a; --accent: #4cc3b3; --accent-soft: #173a36;
+  --fact: #8fa6ec; --fact-soft: #222c47; --dim: #4cc3b3; --dim-soft: #173a36;
+  --param: #e2ae5c; --param-soft: #3a2c15; --select: #d49ad7; --select-soft: #372338;
+  --measure: #e2e9ea; --measure-soft: #26302f; --code-bg: #141b1d; --warn: #f0a071; --warn-soft: #3b2518;
+  --shadow: none;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+h1, h2, h3, h4 { text-wrap: balance; margin: 0; line-height: 1.25; }
+
+.shell { display: grid; grid-template-columns: 272px minmax(0, 1fr); min-height: 100vh; }
+.side { position: sticky; top: env(safe-area-inset-top, 0px); height: 100vh; overflow-y: auto; border-right: 1px solid var(--rule); background: var(--surface); padding: 22px 18px 40px; }
+.brand { display: grid; gap: 2px; margin-bottom: 18px; }
+.brand b { font-size: 15px; letter-spacing: -.01em; }
+.brand span { color: var(--muted); font-size: 12.5px; }
+.search { width: 100%; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--ground); color: var(--ink); font: 14px var(--sans); }
+.search::placeholder { color: var(--muted); }
+.nav { margin-top: 18px; display: grid; gap: 16px; }
+.nav h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+.nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.nav a { display: flex; align-items: center; gap: 7px; padding: 3px 6px; border-radius: 4px; color: var(--ink); text-decoration: none; font-size: 13.5px; }
+.nav a:hover { background: var(--surface-2); }
+.nav .dot { width: 7px; height: 7px; border-radius: 2px; flex: none; }
+
+main { padding-block: 36px 80px; padding-inline: clamp(16px, 4vw, 56px); max-width: 1180px; width: 100%; }
+section.block { margin-bottom: 56px; }
+.eyebrow { font-size: 11.5px; text-transform: uppercase; letter-spacing: .09em; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
+h1 { font-size: clamp(26px, 3.2vw, 34px); letter-spacing: -.02em; font-weight: 700; }
+h2.sec { font-size: 22px; letter-spacing: -.01em; font-weight: 650; padding-bottom: 10px; border-bottom: 1px solid var(--rule); margin-bottom: 18px; }
+.lede { color: var(--muted); max-width: 70ch; margin: 10px 0 0; font-size: 16px; }
+p { max-width: 75ch; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; margin: 24px 0 8px; }
+.stat { background: var(--surface); padding: 12px 14px; }
+.stat b { display: block; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.stat span { color: var(--muted); font-size: 12.5px; }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 16px 18px; box-shadow: var(--shadow); }
+.panel h3 { font-size: 15px; margin-bottom: 8px; }
+.panel p, .panel li { font-size: 14px; }
+.panel code { overflow-wrap: anywhere; }
+.panel ul, .panel ol { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; background: var(--surface-2); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.nm { font-family: var(--mono); font-size: 12.8px; white-space: nowrap; }
+td.num { font-variant-numeric: tabular-nums; }
+
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 4px; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; white-space: nowrap; line-height: 1.6; }
+.chip.fact { color: var(--fact); background: var(--fact-soft); }
+.chip.dim { color: var(--dim); background: var(--dim-soft); }
+.chip.param { color: var(--param); background: var(--param-soft); }
+.chip.select { color: var(--select); background: var(--select-soft); }
+.chip.measures { color: var(--measure); background: var(--measure-soft); }
+.chip.hidden { color: var(--muted); background: var(--surface-2); font-weight: 500; }
+.chip.warn { color: var(--warn); background: var(--warn-soft); }
+.pages { display: flex; flex-wrap: wrap; gap: 4px; }
+.pg { font-size: 12px; padding: 0 6px; border: 1px solid var(--rule); border-radius: 4px; color: var(--ink); text-decoration: none; white-space: nowrap; line-height: 1.7; background: var(--surface); }
+.pg:hover { border-color: var(--accent); color: var(--accent); }
+.pg.via { border-style: dashed; color: var(--muted); }
+.none { color: var(--muted); font-size: 12.5px; }
+
+.tcard { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; margin-bottom: 20px; overflow: hidden; box-shadow: var(--shadow); }
+.tcard > header { padding: 16px 18px 12px; display: grid; gap: 6px; }
+.tcard > header .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tcard h3 { font-size: 18px; font-family: var(--mono); font-weight: 500; letter-spacing: -.01em; }
+.tcard .desc { color: var(--muted); font-size: 14px; margin: 0; max-width: 90ch; }
+.tcard .tbl-wrap { border: 0; border-top: 1px solid var(--rule); border-radius: 0; }
+details.code { border-top: 1px solid var(--rule); }
+details.code > summary { cursor: pointer; padding: 9px 18px; font-size: 13px; color: var(--muted); list-style: none; display: flex; align-items: center; gap: 8px; }
+details.code > summary::-webkit-details-marker { display: none; }
+details.code > summary::before { content: "▸"; font-size: 11px; transition: transform .15s; }
+details.code[open] > summary::before { transform: rotate(90deg); }
+pre { margin: 0; padding: 14px 18px; background: var(--code-bg); overflow-x: auto; font: 12.5px/1.55 var(--mono); tab-size: 4; color: var(--ink); }
+.kw { color: var(--fact); font-weight: 500; }
+.str { color: var(--param); }
+.cm { color: var(--muted); font-style: italic; }
+.ref { color: var(--accent); }
+
+.folder { margin-bottom: 28px; }
+.folder > h3 { font-size: 15px; display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.folder > h3 small { color: var(--muted); font-weight: 400; font-size: 13px; }
+.mlist { display: grid; gap: 10px; }
+.mcard { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.mcard .top { padding: 12px 16px; display: grid; gap: 6px; }
+.mcard .head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.mcard h4 { font-family: var(--mono); font-size: 14.5px; font-weight: 500; }
+.mcard .desc { margin: 0; font-size: 14px; }
+.meta { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 4px 12px; font-size: 13px; }
+.meta dt { color: var(--muted); }
+.meta dd { margin: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.mref { font-family: var(--mono); font-size: 12px; text-decoration: none; color: var(--ink); background: var(--surface-2); padding: 0 6px; border-radius: 4px; line-height: 1.7; }
+.mref:hover { color: var(--accent); }
+
+.page { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; margin-bottom: 20px; overflow: hidden; }
+.page > header { padding: 16px 18px; display: grid; gap: 6px; border-bottom: 1px solid var(--rule); }
+.page h3 { font-size: 18px; font-weight: 650; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.page .purpose { margin: 0; font-size: 14px; color: var(--muted); max-width: 90ch; }
+.vis td.role { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.flist { display: flex; flex-wrap: wrap; gap: 4px; }
+.f { font-family: var(--mono); font-size: 11.8px; padding: 0 6px; border-radius: 4px; line-height: 1.75; text-decoration: none; white-space: nowrap; border: 1px solid transparent; }
+.f.measure { background: var(--measure-soft); color: var(--ink); }
+.f.column { background: var(--dim-soft); color: var(--dim); }
+.f.column.fact { background: var(--fact-soft); color: var(--fact); }
+.f.param { background: var(--param-soft); color: var(--param); }
+.f.select { background: var(--select-soft); color: var(--select); }
+.f small { opacity: .7; }
+
+.diagram { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 12px; overflow-x: auto; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.diagram .box { stroke-width: 1.2; }
+.diagram .box.fact { fill: var(--fact-soft); stroke: var(--fact); }
+.diagram .box.dim { fill: var(--dim-soft); stroke: var(--dim); }
+.diagram .box.aux { fill: var(--surface-2); stroke: var(--rule); }
+.diagram text { font-family: var(--mono); font-size: 13px; fill: var(--ink); }
+.diagram text.lbl { font-family: var(--sans); font-size: 11px; fill: var(--muted); }
+.diagram text.card { font-family: var(--sans); font-size: 11px; font-weight: 600; fill: var(--muted); }
+.diagram path.edge { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+.diagram path.edge.both { stroke: var(--accent); stroke-width: 1.8; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+
+.hit-empty { display: none; padding: 14px 16px; color: var(--muted); border: 1px dashed var(--rule); border-radius: 8px; }
+.is-filtering .hit-empty.show { display: block; }
+.theme-toggle { margin-top: 18px; background: none; border: 1px solid var(--rule); color: var(--muted); border-radius: 6px; padding: 5px 10px; font: 12.5px var(--sans); cursor: pointer; }
+
+@media (max-width: 860px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--rule); }
+  .nav { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .meta { grid-template-columns: minmax(0, 1fr); }
+  .meta dt { margin-top: 4px; }
+}
+@media print {
+  .side { display: none; } .shell { display: block; } details.code { display: none; }
+  .tcard, .page, .mcard { break-inside: avoid; }
+}
+</style>
+
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <b>__PROJECT_NAME__</b>
+      <span>Power BI model guide__PROJECT_SUBTITLE__</span>
+    </div>
+    <label for="q" class="eyebrow" style="display:block">Find a table, column, measure or page</label>
+    <input id="q" class="search" type="search" placeholder="e.g. Consumption, Article, Budget" autocomplete="off">
+    <nav class="nav" id="nav"></nav>
+    <button class="theme-toggle" id="themeBtn" type="button">Switch theme</button>
+  </aside>
+
+  <main>
+    <section class="block" id="overview">
+      <div class="eyebrow">Developer handover</div>
+      <h1>__PROJECT_NAME__ — Power BI model guide</h1>
+      <p class="lede">Everything needed to take over <code>__PBIP_NAME__</code>: where the data comes from, how the star schema is wired, what every table, column and measure means, and which report page uses it.</p>
+      <div class="stats" id="stats"></div>
+      <p class="none" id="generated"></p>
+
+<!-- project-block:overview -->
+      <div class="grid2" style="margin-top:20px">
+        <div class="panel">
+          <h3>Open and refresh</h3>
+          <p>TODO(onboard): how to open the project, what must be installed on the PC, and how to refresh.</p>
+        </div>
+        <div class="panel">
+          <h3>Data sources</h3>
+          <p>TODO(onboard): where the data comes from and how to switch environment.</p>
+        </div>
+        <div class="panel">
+          <h3>Naming conventions</h3>
+          <p>TODO(onboard): how tables, columns and measures are named and organised.</p>
+        </div>
+      </div>
+<!-- /project-block:overview -->
+    </section>
+
+    <section class="block" id="model">
+      <div class="eyebrow">Star schema</div>
+      <h2 class="sec">Model diagram and relationships</h2>
+      <div class="diagram" id="diagram"></div>
+      <div class="legend">
+        <span><span class="chip fact">Fact</span> many side (*)</span>
+        <span><span class="chip dim">Dim</span> one side (1)</span>
+        <span>Grey line: single direction, dim filters fact</span>
+        <span style="color:var(--accent)">Teal line: both directions</span>
+      </div>
+<!-- project-block:model-note -->
+      <p>TODO(onboard): one paragraph on how the tables are related (directions, exceptions, tables related to nothing).</p>
+<!-- /project-block:model-note -->
+      <div class="tbl-wrap" style="margin-top:14px"><table id="relTable"></table></div>
+    </section>
+
+    <section class="block" id="tables">
+      <div class="eyebrow">Data model</div>
+      <h2 class="sec">Tables and columns</h2>
+      <p>Each column lists the report pages whose visuals use it directly. Hidden columns are keys or raw values meant to be used through a measure.</p>
+      <div id="tableCards"></div>
+      <div class="hit-empty" id="tablesEmpty">No table or column matches the search.</div>
+
+      <h3 id="staging" style="font-size:17px;margin:32px 0 12px">Parameters and staging queries</h3>
+      <p>Defined in <code>expressions.tmdl</code>. They are not loaded as tables; the loaded tables reference them.</p>
+      <div id="exprCards"></div>
+    </section>
+
+    <section class="block" id="measures">
+      <div class="eyebrow">DAX</div>
+      <h2 class="sec">Measures</h2>
+      <p><b>Used on</b> lists pages where a visual shows the measure. Dashed chips are pages that use it indirectly, through another measure. <b>Depends on</b> and <b>Used by</b> link measures to each other.</p>
+      <div id="measureFolders"></div>
+      <div class="hit-empty" id="measuresEmpty">No measure matches the search.</div>
+    </section>
+
+    <section class="block" id="pages">
+      <div class="eyebrow">Report</div>
+      <h2 class="sec">Report pages and visuals</h2>
+      <p>Pages in report order. For each visual: its type, its title when it has one, and every field it uses, by role (Rows, Values, Category…). Slicers are listed with the rest.</p>
+      <div id="pageCards"></div>
+      <div class="hit-empty" id="pagesEmpty">No page matches the search.</div>
+    </section>
+
+    <section class="block" id="rules">
+      <div class="eyebrow">Keep it clean</div>
+      <h2 class="sec">Business rules and conventions for changes</h2>
+<!-- project-block:rules -->
+      <div class="grid2">
+        <div class="panel">
+          <h3>Key business rules</h3>
+          <p>TODO(onboard): the rules a reader must know to trust the numbers.</p>
+        </div>
+        <div class="panel">
+          <h3>When you change the project</h3>
+          <p>TODO(onboard): the conventions to keep when adding measures, tables and pages.</p>
+        </div>
+      </div>
+<!-- /project-block:rules -->
+    </section>
+  </main>
+</div>
+
+<script id="doc-data" type="application/json">__DATA_JSON__</script>
+<script>
+(function () {
+  "use strict";
+  var DATA = JSON.parse(document.getElementById("doc-data").textContent);
+
+  var PURPOSE = __PURPOSE_JSON__;
+
+  // ---------- helpers ----------
+  function el(tag, attrs, children) {
+    var n = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else if (k === "html") n.innerHTML = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    }
+    (children || []).forEach(function (c) { if (c != null) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function slug(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  var MEASURE_ONLY = {};
+  DATA.tables.forEach(function (t) { if (t.measures.length && t.columns.every(function (c) { return c.hidden; })) MEASURE_ONLY[t.name] = 1; });
+  function role(name) {
+    if (MEASURE_ONLY[name]) return "measures";
+    var p = name.split(" ")[0].toLowerCase();
+    return ({ fact: "fact", dim: "dim", param: "param", select: "select" })[p] || "dim";
+  }
+  function roleLabel(r) { return ({ fact: "Fact", dim: "Dim", param: "Param", select: "Select", measures: "Measures" })[r]; }
+  var ROLE_ORDER = { measures: 0, dim: 1, fact: 2, param: 3, select: 4 };
+  function tableId(t) { return "t-" + slug(t); }
+  function colId(t, c) { return "c-" + slug(t) + "--" + slug(c); }
+  function measureId(m) { return "m-" + slug(m); }
+  function pageId(p) { return "p-" + slug(p); }
+
+  // ---------- indexes ----------
+  var tables = DATA.tables.slice().sort(function (a, b) { return (ROLE_ORDER[role(a.name)] - ROLE_ORDER[role(b.name)]) || a.name.localeCompare(b.name); });
+  var measures = [];
+  tables.forEach(function (t) { t.measures.forEach(function (m) { measures.push(m); }); });
+  var measureNames = {};
+  measures.forEach(function (m) { measureNames[m.name] = m; });
+
+  var colPages = {}, measurePagesDirect = {};
+  DATA.pages.forEach(function (p) {
+    p.visuals.forEach(function (v) {
+      v.fields.forEach(function (f) {
+        var key = f.kind === "measure" ? f.name : f.table + "|" + f.name;
+        var map = f.kind === "measure" ? measurePagesDirect : colPages;
+        (map[key] = map[key] || []);
+        if (map[key].indexOf(p.name) < 0) map[key].push(p.name);
+      });
+    });
+  });
+
+  var deps = {}, usedBy = {}, colUsedByMeasures = {};
+  measures.forEach(function (m) {
+    var code = m.expression.replace(/--[^\n]*/g, "").replace(/"[^"]*"/g, "\"\"");
+    var set = [];
+    var re = /(^|[^'\w\]])\[([^\]]+)\]/g, mm;
+    while ((mm = re.exec(code))) { var n = mm[2]; if (measureNames[n] && n !== m.name && set.indexOf(n) < 0) set.push(n); }
+    deps[m.name] = set;
+    set.forEach(function (d) { (usedBy[d] = usedBy[d] || []).push(m.name); });
+    var cre = /'([^']+)'\[([^\]]+)\]/g;
+    while ((mm = cre.exec(code))) {
+      var k = mm[1] + "|" + mm[2];
+      colUsedByMeasures[k] = colUsedByMeasures[k] || [];
+      if (colUsedByMeasures[k].indexOf(m.name) < 0) colUsedByMeasures[k].push(m.name);
+    }
+  });
+  // indirect page use: a measure is used on every page that uses a measure depending on it
+  var measurePagesVia = {};
+  function collectVia(name, seen) {
+    var out = [];
+    (usedBy[name] || []).forEach(function (u) {
+      if (seen[u]) return; seen[u] = true;
+      (measurePagesDirect[u] || []).forEach(function (p) { if (out.indexOf(p) < 0) out.push(p); });
+      collectVia(u, seen).forEach(function (p) { if (out.indexOf(p) < 0) out.push(p); });
+    });
+    return out;
+  }
+  measures.forEach(function (m) {
+    var direct = measurePagesDirect[m.name] || [];
+    measurePagesVia[m.name] = collectVia(m.name, {}).filter(function (p) { return direct.indexOf(p) < 0; });
+  });
+
+  function pageChips(direct, via) {
+    var box = el("div", { class: "pages" });
+    var order = DATA.pages.map(function (p) { return p.name; });
+    (direct || []).slice().sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); }).forEach(function (p) { box.appendChild(el("a", { class: "pg", href: "#" + pageId(p), text: p })); });
+    (via || []).slice().sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); }).forEach(function (p) { box.appendChild(el("a", { class: "pg via", href: "#" + pageId(p), text: p, title: "Used through another measure" })); });
+    if (!box.childNodes.length) box.appendChild(el("span", { class: "none", text: "—" }));
+    return box;
+  }
+  function measureChips(list) {
+    var box = el("span", { class: "flist" });
+    (list || []).forEach(function (n) { box.appendChild(el("a", { class: "mref", href: "#" + measureId(n), text: n })); });
+    if (!box.childNodes.length) box.appendChild(el("span", { class: "none", text: "—" }));
+    return box;
+  }
+
+  // ---------- code highlighting ----------
+  var DAX_KW = /\b(VAR|RETURN|CALCULATE|FILTER|ALL|ALLSELECTED|ALLEXCEPT|VALUES|SUM|SUMX|MIN|MAX|MINX|MAXX|AVERAGE|AVERAGEX|MEDIAN|DIVIDE|IF|SWITCH|TRUE|FALSE|BLANK|ISBLANK|ISINSCOPE|SELECTEDVALUE|FORMAT|MONTH|YEAR|TODAY|DATE|DATEDIFF|DATESBETWEEN|DATESINPERIOD|EDATE|ROUNDUP|COUNTROWS|DISTINCTCOUNT|TREATAS|KEEPFILTERS|ADDCOLUMNS|TOPN|VALUE|NOT|IN|ROW|CALENDAR|QUARTER|DATATABLE|NAMEOF|STRING|DAY|ASC|let|in|each|if|then|else|otherwise|try|type|null|and|or|not)\b/g;
+  function highlight(code) {
+    var out = "", i = 0, s = code;
+    var re = /(--[^\n]*|\/\/[^\n]*)|("(?:[^"]|"")*")|('(?:[^'\n]|'')+'\[[^\]\n]+\]|\[[^\]\n]+\])/g, m, last = 0;
+    while ((m = re.exec(s))) {
+      out += esc(s.slice(last, m.index)).replace(DAX_KW, '<span class="kw">$1</span>');
+      if (m[1]) out += '<span class="cm">' + esc(m[1]) + "</span>";
+      else if (m[2]) out += '<span class="str">' + esc(m[2]) + "</span>";
+      else out += '<span class="ref">' + esc(m[3]) + "</span>";
+      last = re.lastIndex;
+    }
+    out += esc(s.slice(last)).replace(DAX_KW, '<span class="kw">$1</span>');
+    return out;
+  }
+  function codeBlock(label, code) {
+    var d = el("details", { class: "code" });
+    d.appendChild(el("summary", { text: label }));
+    var pre = el("pre");
+    pre.innerHTML = highlight(code);
+    d.appendChild(pre);
+    return d;
+  }
+
+  // ---------- stats ----------
+  var colCount = tables.reduce(function (n, t) { return n + (MEASURE_ONLY[t.name] ? 0 : t.columns.length); }, 0);
+  var visCount = DATA.pages.reduce(function (n, p) { return n + p.visuals.length; }, 0);
+  [[tables.length, "tables"], [colCount, "columns"], [measures.length, "measures"], [DATA.relationships.length, "relationships"], [DATA.pages.length, "report pages"], [visCount, "visuals"]].forEach(function (s) {
+    document.getElementById("stats").appendChild(el("div", { class: "stat" }, [el("b", { text: String(s[0]) }), el("span", { text: s[1] })]));
+  });
+  document.getElementById("generated").textContent = "Generated from the project files on " + DATA.generated + ".";
+
+  // ---------- nav ----------
+  var nav = document.getElementById("nav");
+  function navGroup(title, items) {
+    var ul = el("ul");
+    items.forEach(function (it) {
+      var a = el("a", { href: it.href });
+      if (it.color) a.appendChild(el("span", { class: "dot", style: "background:var(--" + it.color + ")" }));
+      a.appendChild(document.createTextNode(it.text));
+      ul.appendChild(el("li", null, [a]));
+    });
+    nav.appendChild(el("div", null, [el("h4", { text: title }), ul]));
+  }
+  navGroup("Guide", [
+    { href: "#overview", text: "Overview & sources" },
+    { href: "#model", text: "Model diagram" },
+    { href: "#tables", text: "Tables & columns" },
+    { href: "#staging", text: "Parameters & staging" },
+    { href: "#measures", text: "Measures" },
+    { href: "#pages", text: "Report pages" },
+    { href: "#rules", text: "Rules & conventions" }
+  ]);
+  navGroup("Tables", tables.map(function (t) { var r = role(t.name); return { href: "#" + tableId(t.name), text: t.name, color: r === "measures" ? "muted" : r }; }));
+  var folderNames = [];
+  measures.forEach(function (m) { if (folderNames.indexOf(m.folder) < 0) folderNames.push(m.folder); });
+  folderNames.sort();
+  navGroup("Measure folders", folderNames.map(function (f) { return { href: "#f-" + slug(f), text: f }; }));
+  navGroup("Pages", DATA.pages.map(function (p) { return { href: "#" + pageId(p.name), text: p.name }; }));
+
+  // ---------- diagram (automatic layout: "one" side tables in the middle, "many" side tables around) ----------
+  (function () {
+    var rels = DATA.relationships.map(function (r) {
+      return { from: r.from.split("[")[0], to: r.to.split("[")[0], both: r.both, active: r.active };
+    });
+    var related = {}, isOne = {};
+    rels.forEach(function (r) { related[r.from] = 1; related[r.to] = 1; isOne[r.to] = 1; });
+    var centre = Object.keys(isOne).sort();
+    var many = Object.keys(related).filter(function (n) { return !isOne[n]; }).sort();
+    var left = [], right = [];
+    many.forEach(function (n, i) { (i % 2 ? right : left).push(n); });
+    var W = 940, bw = 220, bh = 42, gy = 22, top = 24;
+    var rows = Math.max(left.length, centre.length, right.length, 1);
+    var bodyH = rows * (bh + gy);
+    var boxes = {};
+    function place(list, x) {
+      var off = (rows - list.length) * (bh + gy) / 2;
+      list.forEach(function (n, i) { boxes[n] = [x, top + off + i * (bh + gy), isOne[n] ? "dim" : "fact"]; });
+    }
+    place(left, 20); place(centre, 360); place(right, 700);
+    var aux = tables.filter(function (t) { return !related[t.name]; });
+    var auxRows = 1, ax = 20;
+    aux.forEach(function (t) { var w = t.name.length * 7.9 + 20; if (ax + w > W - 10) { ax = 20; auxRows++; } ax += w + 8; });
+    var H = top + bodyH + (aux.length ? 30 + auxRows * 30 : 0) + 10;
+    var svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Model diagram: tables and their relationships">';
+    rels.forEach(function (r) {
+      var f = boxes[r.from], o = boxes[r.to];
+      if (!f || !o) return;
+      var d, a, b;
+      if (f[0] === o[0]) {
+        a = [f[0] + bw, f[1] + bh / 2]; b = [o[0] + bw, o[1] + bh / 2];
+        var bend = a[0] + 46;
+        d = "M" + a[0] + "," + a[1] + " C" + bend + "," + a[1] + " " + bend + "," + b[1] + " " + b[0] + "," + b[1];
+      } else {
+        var leftSide = f[0] < o[0];
+        a = [leftSide ? f[0] + bw : f[0], f[1] + bh / 2];
+        b = [leftSide ? o[0] : o[0] + bw, o[1] + bh / 2];
+        var cx = (a[0] + b[0]) / 2;
+        d = "M" + a[0] + "," + a[1] + " C" + cx + "," + a[1] + " " + cx + "," + b[1] + " " + b[0] + "," + b[1];
+      }
+      svg += '<path class="edge' + (r.both ? " both" : "") + '"' + (r.active ? "" : ' stroke-dasharray="5 4"') + ' d="' + d + '"/>';
+      svg += '<text class="card" x="' + (a[0] + (a[0] <= b[0] ? 6 : -14)) + '" y="' + (a[1] - 6) + '">*</text>';
+      svg += '<text class="card" x="' + (b[0] + (a[0] <= b[0] ? -14 : 6)) + '" y="' + (b[1] - 6) + '">1</text>';
+    });
+    Object.keys(boxes).forEach(function (n) {
+      var b = boxes[n];
+      var label = n.length > 25 ? n.slice(0, 24) + "…" : n;
+      svg += '<a href="#' + tableId(n) + '"><title>' + esc(n) + '</title><rect class="box ' + b[2] + '" x="' + b[0] + '" y="' + b[1] + '" width="' + bw + '" height="' + bh + '" rx="6"/>';
+      svg += '<text x="' + (b[0] + 12) + '" y="' + (b[1] + 26) + '">' + esc(label) + "</text></a>";
+    });
+    if (aux.length) {
+      var x = 20, y = top + bodyH + 20;
+      svg += '<text class="lbl" x="20" y="' + (y - 6) + '">Related to nothing</text>';
+      aux.forEach(function (t) {
+        var w = t.name.length * 7.9 + 20;
+        if (x + w > W - 10) { x = 20; y += 30; }
+        svg += '<a href="#' + tableId(t.name) + '"><rect class="box aux" x="' + x + '" y="' + (y + 4) + '" width="' + w + '" height="24" rx="4"/><text x="' + (x + 10) + '" y="' + (y + 21) + '" style="font-size:12px">' + esc(t.name) + "</text></a>";
+        x += w + 8;
+      });
+    }
+    svg += "</svg>";
+    document.getElementById("diagram").innerHTML = svg;
+  })();
+
+  // ---------- relationships table ----------
+  (function () {
+    var t = document.getElementById("relTable");
+    t.appendChild(el("thead", null, [el("tr", null, ["Name", "From (many)", "To (one)", "Filter direction"].map(function (h) { return el("th", { text: h }); }))]));
+    var tb = el("tbody");
+    DATA.relationships.forEach(function (r) {
+      tb.appendChild(el("tr", null, [
+        el("td", { text: r.name }),
+        el("td", { class: "nm", text: r.from }),
+        el("td", { class: "nm", text: r.to }),
+        el("td", null, [r.both ? el("span", { class: "chip dim", text: "Both directions" }) : el("span", { class: "none", text: "Single (one → many)" })])
+      ]));
+    });
+    t.appendChild(tb);
+  })();
+
+  // ---------- table cards ----------
+  var searchables = [];
+  (function () {
+    var host = document.getElementById("tableCards");
+    tables.forEach(function (t) {
+      var r = role(t.name);
+      var card = el("article", { class: "tcard", id: tableId(t.name) });
+      var head = el("header");
+      head.appendChild(el("div", { class: "row" }, [
+        el("span", { class: "chip " + r, text: roleLabel(r) }),
+        el("h3", { text: t.name }),
+        t.sourceKind ? el("span", { class: "chip hidden", text: t.sourceKind === "m" ? "Power Query" : "DAX calculated" }) : null
+      ]));
+      if (t.description) head.appendChild(el("p", { class: "desc", text: t.description }));
+      card.appendChild(head);
+      var text = [t.name, t.description];
+
+      if (MEASURE_ONLY[t.name]) {
+        head.appendChild(el("p", { class: "desc", html: "Holds " + t.measures.length + ' measures documented in <a href="#measures">Measures</a>. It has no visible column.' }));
+      } else if (t.columns.length) {
+        var wrap = el("div", { class: "tbl-wrap" });
+        var tbl = el("table");
+        tbl.appendChild(el("thead", null, [el("tr", null, ["Column", "Type", "Description", "Used on pages", "Used by measures"].map(function (h) { return el("th", { text: h }); }))]));
+        var tb = el("tbody");
+        t.columns.forEach(function (c) {
+          var key = t.name + "|" + c.name;
+          var nameCell = el("td", { class: "nm", id: colId(t.name, c.name) }, [c.name]);
+          if (c.hidden) { nameCell.appendChild(document.createTextNode(" ")); nameCell.appendChild(el("span", { class: "chip hidden", text: "hidden" })); }
+          var desc = c.description || "";
+          if (!desc && r === "param") desc = /Fields$/.test(c.name) ? "Field references behind each option (hidden)." : /Order$/.test(c.name) ? "Sort order of the options (hidden)." : "Option shown in the slicer.";
+          tb.appendChild(el("tr", null, [
+            nameCell,
+            el("td", { class: "nm", text: c.dataType || (c.source && c.source.charAt(0) === "[" ? "calculated" : "") }),
+            el("td", { text: desc }),
+            el("td", null, [pageChips(colPages[key])]),
+            el("td", null, [measureChips(colUsedByMeasures[key])])
+          ]));
+          text.push(c.name, desc);
+        });
+        tbl.appendChild(tb);
+        wrap.appendChild(tbl);
+        card.appendChild(wrap);
+      }
+      if (t.source) card.appendChild(codeBlock(t.sourceKind === "m" ? "Power Query (M) source" : "DAX table expression", t.source));
+      host.appendChild(card);
+      searchables.push({ node: card, text: text.join(" ").toLowerCase(), group: "tables" });
+    });
+
+    var eh = document.getElementById("exprCards");
+    DATA.expressions.forEach(function (x) {
+      var isParam = /IsParameterQuery=true/.test(x.source);
+      var card = el("article", { class: "tcard", id: "x-" + slug(x.name) });
+      var head = el("header");
+      var value = isParam ? (x.source.match(/^"([^"]*)"/) || [])[1] : null;
+      head.appendChild(el("div", { class: "row" }, [
+        el("span", { class: "chip " + (isParam ? "select" : "param"), text: isParam ? "Parameter" : "Staging query" }),
+        el("h3", { text: x.name }),
+        value != null ? el("code", { text: "= \"" + value + "\"" }) : null
+      ]));
+      var desc = x.description || ({ OsisServer: "MariaDB host of the forecast app database.", OsisDatabase: "MariaDB database name (test_db in dev).", OsisDriver: "Name of the installed MariaDB ODBC driver." })[x.name] || "";
+      if (desc) head.appendChild(el("p", { class: "desc", text: desc }));
+      card.appendChild(head);
+      if (!isParam) card.appendChild(codeBlock("Power Query (M) source", x.source));
+      eh.appendChild(card);
+      searchables.push({ node: card, text: (x.name + " " + desc).toLowerCase(), group: "tables" });
+    });
+  })();
+
+  // ---------- measures ----------
+  (function () {
+    var host = document.getElementById("measureFolders");
+    folderNames.forEach(function (f) {
+      var list = measures.filter(function (m) { return m.folder === f; });
+      var sec = el("div", { class: "folder", id: "f-" + slug(f) });
+      sec.appendChild(el("h3", null, [f, el("small", { text: list.length + " measure" + (list.length > 1 ? "s" : "") + (/Helpers/.test(f) ? " · hidden building blocks" : "") })]));
+      var ml = el("div", { class: "mlist" });
+      list.forEach(function (m) {
+        var card = el("article", { class: "mcard", id: measureId(m.name) });
+        var top = el("div", { class: "top" });
+        top.appendChild(el("div", { class: "head" }, [
+          el("h4", { text: m.name }),
+          m.hidden ? el("span", { class: "chip hidden", text: "hidden" }) : null,
+          m.format ? el("span", { class: "chip hidden", text: "format " + m.format }) : null
+        ]));
+        if (m.description) top.appendChild(el("p", { class: "desc", text: m.description }));
+        var dl = el("dl", { class: "meta" });
+        dl.appendChild(el("dt", { text: "Used on" })); dl.appendChild(el("dd", null, [pageChips(measurePagesDirect[m.name], measurePagesVia[m.name])]));
+        dl.appendChild(el("dt", { text: "Depends on" })); dl.appendChild(el("dd", null, [measureChips(deps[m.name])]));
+        dl.appendChild(el("dt", { text: "Used by" })); dl.appendChild(el("dd", null, [measureChips(usedBy[m.name])]));
+        var tablesUsed = [];
+        var re = /'([^']+)'\[/g, mm;
+        while ((mm = re.exec(m.expression))) if (tablesUsed.indexOf(mm[1]) < 0) tablesUsed.push(mm[1]);
+        var tbox = el("span", { class: "flist" });
+        tablesUsed.forEach(function (tn) { tbox.appendChild(el("a", { class: "chip " + role(tn), href: "#" + tableId(tn), text: tn, style: "text-decoration:none" })); });
+        if (!tablesUsed.length) tbox.appendChild(el("span", { class: "none", text: "— (other measures only)" }));
+        dl.appendChild(el("dt", { text: "Reads tables" })); dl.appendChild(el("dd", null, [tbox]));
+        top.appendChild(dl);
+        card.appendChild(top);
+        card.appendChild(codeBlock("DAX", m.expression));
+        ml.appendChild(card);
+        searchables.push({ node: card, text: [m.name, m.description, m.folder, m.expression].join(" ").toLowerCase(), group: "measures", folder: sec });
+      });
+      sec.appendChild(ml);
+      host.appendChild(sec);
+    });
+  })();
+
+  // ---------- pages ----------
+  (function () {
+    var host = document.getElementById("pageCards");
+    var ROLE_NAMES = { Values: "Values", Rows: "Rows", Columns: "Columns", Category: "Axis", Series: "Legend", Y: "Y axis", Y2: "Y axis 2", Tooltips: "Tooltips", column: "Field", Size: "Size" };
+    DATA.pages.forEach(function (p, i) {
+      var card = el("article", { class: "page", id: pageId(p.name) });
+      var head = el("header");
+      head.appendChild(el("h3", null, [
+        el("span", { class: "chip hidden", text: "Page " + (i + 1) }),
+        p.name,
+        p.drillthrough ? el("span", { class: "chip warn", text: "Drill-through" }) : null
+      ]));
+      var purpose = p.purpose || PURPOSE[p.name] || "";
+      if (purpose) head.appendChild(el("p", { class: "purpose", text: purpose }));
+      card.appendChild(head);
+      var wrap = el("div", { class: "tbl-wrap", style: "border:0;border-radius:0" });
+      var tbl = el("table", { class: "vis" });
+      tbl.appendChild(el("thead", null, [el("tr", null, ["Visual", "Title", "Fields"].map(function (h) { return el("th", { text: h }); }))]));
+      var tb = el("tbody");
+      var text = [p.name, purpose];
+      var sorted = p.visuals.slice().sort(function (a, b) {
+        var sa = /slicer|Slicer|Inforiver|mass/.test(a.rawType) ? 1 : 0, sb = /slicer|Slicer|Inforiver|mass/.test(b.rawType) ? 1 : 0;
+        return sa - sb;
+      });
+      sorted.forEach(function (v) {
+        var fl = el("div", { class: "flist" });
+        var seen = {};
+        v.fields.forEach(function (f) {
+          var k = f.role + f.table + f.name; if (seen[k]) return; seen[k] = 1;
+          var r = role(f.table);
+          var cls = f.kind === "measure" ? "measure" : r === "param" ? "param" : r === "select" ? "select" : "column" + (r === "fact" ? " fact" : "");
+          var href = f.kind === "measure" ? "#" + measureId(f.name) : r === "param" || r === "select" ? "#" + tableId(f.table) : "#" + colId(f.table, f.name);
+          var a = el("a", { class: "f " + cls, href: href, title: (ROLE_NAMES[f.role] || f.role) + " · " + f.table + (f.label ? " · shown as “" + f.label + "”" : "") });
+          a.appendChild(el("small", { text: (ROLE_NAMES[f.role] || f.role) + ": " }));
+          a.appendChild(document.createTextNode((f.agg ? f.agg + " of " : "") + (f.kind === "measure" ? f.name : f.table + "[" + f.name + "]")));
+          fl.appendChild(a);
+          text.push(f.name, f.table);
+        });
+        tb.appendChild(el("tr", null, [
+          el("td", { style: "white-space:nowrap", text: v.type }),
+          el("td", { text: v.title || "" }),
+          el("td", null, [fl])
+        ]));
+        if (v.title) text.push(v.title);
+      });
+      tbl.appendChild(tb);
+      wrap.appendChild(tbl);
+      card.appendChild(wrap);
+      host.appendChild(card);
+      searchables.push({ node: card, text: text.join(" ").toLowerCase(), group: "pages" });
+    });
+  })();
+
+  // ---------- search ----------
+  var q = document.getElementById("q");
+  function applySearch() {
+    var term = q.value.trim().toLowerCase();
+    document.body.classList.toggle("is-filtering", !!term);
+    var counts = { tables: 0, measures: 0, pages: 0 };
+    var folderHits = new Map();
+    searchables.forEach(function (s) {
+      var hit = !term || s.text.indexOf(term) >= 0;
+      s.node.hidden = !hit;
+      if (hit) counts[s.group]++;
+      if (s.folder) folderHits.set(s.folder, (folderHits.get(s.folder) || 0) + (hit ? 1 : 0));
+    });
+    folderHits.forEach(function (n, f) { f.hidden = n === 0; });
+    document.getElementById("tablesEmpty").classList.toggle("show", counts.tables === 0);
+    document.getElementById("measuresEmpty").classList.toggle("show", counts.measures === 0);
+    document.getElementById("pagesEmpty").classList.toggle("show", counts.pages === 0);
+  }
+  q.addEventListener("input", applySearch);
+  try { var saved = sessionStorage.getItem("docSearch"); if (saved) { q.value = saved; applySearch(); } } catch (e) {}
+  q.addEventListener("change", function () { try { sessionStorage.setItem("docSearch", q.value); } catch (e) {} });
+
+  // ---------- theme ----------
+  document.getElementById("themeBtn").addEventListener("click", function () {
+    var root = document.documentElement;
+    var cur = root.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    var next = cur === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("docTheme", next); } catch (e) {}
+  });
+  try { var th = localStorage.getItem("docTheme"); if (th) document.documentElement.setAttribute("data-theme", th); } catch (e) {}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+	/// <One English sentence: what the number means. Which slicers it follows or ignores.>
+	measure '<Measure Name>' =
+			CALCULATE(
+			    [<Existing Measure>],
+			    '<Table Name>'[<Column>] = "<value>"
+			)
+		formatString: #,0
+		displayFolder: <NN Folder>
+		lineageTag: <fresh GUID from py tools/new_ids.py guid>
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+

@@ -1,0 +1,21 @@
+{
+  "visual": {
+    "name": "pbiAssistantPanel",
+    "displayName": "PBI Assistant",
+    "guid": "pbiAssistantPanel5C2E8B71D04A4F3E9A6B2D17F08C3A95",
+    "visualClassName": "Visual",
+    "version": "1.1.0.0",
+    "description": "Chat panel to ask about this report and change it with the PBI Assistant agents. Needs the PBI Assistant app running on the same PC.",
+    "supportUrl": "https://github.com/abdelkader-hass/BI-Assistant/issues",
+    "gitHubUrl": "https://github.com/abdelkader-hass/BI-Assistant"
+  },
+  "apiVersion": "5.11.1",
+  "author": { "name": "Abdelkader HASSINI", "email": "abdelkader-hass@users.noreply.github.com" },
+  "assets": { "icon": "assets/icon.png" },
+  "externalJS": null,
+  "style": "style/visual.less",
+  "capabilities": "capabilities.json",
+  "dependencies": null,
+  "stringResources": [],
+  "version": "1.1.0.0"
+}

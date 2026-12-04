@@ -1,0 +1,113 @@
+{
+  "feasible": true,
+  "mode": "create",
+  "request": "A page that shows actual sales and bookings by month, for one year",
+  "summary": "New page with a year slicer, three cards (sales, bookings, booking share) and two monthly charts.",
+  "page": {
+    "action": "create",
+    "folder": "",
+    "displayName": "8 · Sales and bookings by month",
+    "slug": "sales bookings month",
+    "legacy_page": false
+  },
+  "measures": [
+    {
+      "name": "Booking Share Base",
+      "table": "_Measures",
+      "folder": "99 Helpers",
+      "hidden": true,
+      "format": "#,0",
+      "description": "Helper: booking value of the latest selected year, whatever the year slicer shows.",
+      "dax": [
+        "VAR _Year = MAX('Fact Actual & Forecast'[Year])",
+        "RETURN",
+        "CALCULATE(",
+        "    [Actual Booking Value],",
+        "    ALL('Fact Actual & Forecast'[Year]),",
+        "    'Fact Actual & Forecast'[Year] = _Year",
+        ")"
+      ]
+    },
+    {
+      "name": "Booking Share %",
+      "table": "_Measures",
+      "folder": "02 Actual & Forecast",
+      "hidden": false,
+      "format": "0.0%",
+      "description": "Share of the latest year's bookings in the bookings of the selected years.",
+      "dax": "DIVIDE([Booking Share Base], [Actual Booking Value], 0)"
+    }
+  ],
+  "tables": [],
+  "visuals": [
+    {
+      "name": "year",
+      "type": "slicer",
+      "slot": "slicer:1",
+      "width": 108,
+      "title": "Année",
+      "fields": [{"role": "Values", "table": "Fact Actual & Forecast", "column": "Year"}],
+      "singleSelect": true,
+      "default": ["2026"]
+    },
+    {
+      "name": "card_sales_value",
+      "type": "card",
+      "slot": "card:1",
+      "title": "Ventes - valeur (réel)",
+      "fields": [{"role": "Values", "table": "_Measures", "measure": "Actual Sales Value"}]
+    },
+    {
+      "name": "card_booking_value",
+      "type": "card",
+      "slot": "card:2",
+      "title": "Prises de commandes - valeur (réel)",
+      "fields": [{"role": "Values", "table": "_Measures", "measure": "Actual Booking Value"}]
+    },
+    {
+      "name": "card_share",
+      "type": "card",
+      "slot": "card:3",
+      "title": "Part des commandes de l'année",
+      "fields": [{"role": "Values", "table": "_Measures", "measure": "Booking Share %"}]
+    },
+    {
+      "name": "trend_value",
+      "type": "lineChart",
+      "slot": "main-left",
+      "title": "Valeur mensuelle - ventes et prises de commandes",
+      "fields": [
+        {"role": "Category", "table": "Fact Actual & Forecast", "column": "Month"},
+        {"role": "Y", "table": "_Measures", "measure": "Actual Sales Value", "displayName": "Ventes"},
+        {"role": "Y", "table": "_Measures", "measure": "Actual Booking Value", "displayName": "Prises de commandes"}
+      ]
+    },
+    {
+      "name": "by_family",
+      "type": "clusteredColumnChart",
+      "slot": "main-right",
+      "title": "Prises de commandes par famille",
+      "fields": [
+        {"role": "Category", "table": "Dim Product", "column": "Product Hierarchy"},
+        {"role": "Y", "table": "_Measures", "measure": "Actual Booking Value"}
+      ]
+    },
+    {
+      "name": "detail",
+      "type": "tableEx",
+      "slot": "bottom",
+      "title": "Détail par article",
+      "fields": [
+        {"role": "Values", "table": "Dim Product", "column": "Article Name", "displayName": "Article"},
+        {"role": "Values", "table": "_Measures", "measure": "Actual Sales Value"},
+        {"role": "Values", "table": "_Measures", "measure": "Actual Booking Value"}
+      ]
+    }
+  ],
+  "changes": [],
+  "unavailable": [],
+  "notes": [
+    "Example only. The table, column and measure names are those of the project the toolkit was written on.",
+    "Year single-select because the page shows one year; the measures fix Flow Type and Data Type themselves."
+  ]
+}

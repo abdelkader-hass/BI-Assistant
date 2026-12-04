@@ -1,0 +1,4 @@
+PyQt6>=6.7
+PyQt6-WebEngine>=6.7
+markdown>=3.5
+pyinstaller>=6.10
