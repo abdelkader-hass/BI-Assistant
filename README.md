@@ -9,7 +9,9 @@ report** in Power BI Desktop.
 
 Your Power BI files stay on your PC. Only the AI request goes to the model provider you choose.
 
-![Analysis of a project](docs/images/02-analysis-done.png)
+[![Watch the demo](imgs/02-analysis-done.png)](demo.mp4)
+
+**[▶ Watch the demo video (demo.mp4)](demo.mp4)**
 
 ---
 
@@ -61,7 +63,9 @@ Your Power BI files stay on your PC. Only the AI request goes to the model provi
 │
 ├── visual/                       source of the Power BI custom visual (TypeScript, visuals API 5.11)
 │
-└── docs/                         screenshots and demo video
+├── imgs/                         screenshots
+├── demo.mp4                      demo video
+└── LICENSE
 ```
 
 The app and the visual are separate:
@@ -149,7 +153,7 @@ The agents work on the text files of a Power BI project, not on a `.pbix` file.
    report once and writes the documentation it will use later (in `docs\` of your project; it changes nothing else).
    It takes a few minutes.
 
-   ![Onboard](docs/images/01-onboard.png)
+   ![Onboard](imgs/01-onboard.png)
 
 2. **Pick a mode** above the input box, describe what you want, and press **Send** (or Ctrl+Enter):
 
@@ -166,7 +170,7 @@ The agents work on the text files of a Power BI project, not on a `.pbix` file.
    and average daily sales, a line chart of sales by month, a column chart of quantity by month,
    and a region slicer.
    ```
-   ![New dashboard request](docs/images/03-new-dashboard-request.png)
+   ![New dashboard request](imgs/03-new-dashboard-request.png)
 
    - You can attach up to 4 images (button, drag and drop, or paste) to show a style to copy.
    - Each step shows live. **Stop** ends the request. Replies continue the same conversation. **New chat** starts
@@ -178,16 +182,16 @@ The agents work on the text files of a Power BI project, not on a `.pbix` file.
    1. Close the report **without saving**.
    2. Open the `.pbip` again and click **Refresh**.
 
-   ![Dashboard built](docs/images/04-dashboard-built.png)
-   ![Result](docs/images/06-result.png)
+   ![Dashboard built](imgs/04-dashboard-built.png)
+   ![Result](imgs/06-result.png)
 
 4. **If a visual shows an error**, copy the error text and send it with **Update dashboard**. If you want to go
    back, close Power BI Desktop without saving and replace the project folder with the backup in
    `<parent folder>\backups_bi\`.
 
-   ![Error to send back](docs/images/05-error-to-fix.png)
+   ![Error to send back](imgs/05-error-to-fix.png)
 
-A short demo video is in [docs/media/demo.mp4](docs/media/demo.mp4).
+A short demo video is in [demo.mp4](demo.mp4).
 
 ### Step 6: add the chat panel to a report (optional)
 The panel lets you ask and change things from inside Power BI Desktop. **The app must be running** (in a window or
